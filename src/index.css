@@ -113,6 +113,19 @@ td {
   border-color: #1A110B !important;
 }
 
+select {
+  background-color: #FAF5EE !important; /* Soft elegant cream beige */
+  color: #4E3629 !important; /* Rich chocolate brown */
+  border: 1.5px solid #1A110B !important;
+  border-radius: 5px !important;
+  font-weight: 600 !important;
+}
+
+select option {
+  background-color: #FAF5EE !important;
+  color: #4E3629 !important;
+}
+
 /* High Contrast colors & states */
 .bg-brand-brown {
   background-color: #4E3629 !important;

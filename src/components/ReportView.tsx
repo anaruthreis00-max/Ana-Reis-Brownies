@@ -168,7 +168,7 @@ export function ReportView({ state, currency }: ReportViewProps) {
     <div className="space-y-6 animate-fade-in print:bg-white print:p-0">
       
       {/* Controls Bar */}
-      <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-3xl p-5 md:p-6 shadow-sm flex flex-col gap-5 print:hidden">
+      <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 md:p-6 shadow-sm flex flex-col gap-5 print:hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-lg tracking-tight">
@@ -181,13 +181,13 @@ export function ReportView({ state, currency }: ReportViewProps) {
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="py-2 px-3.5 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-750 text-neutral-700 dark:text-neutral-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all"
+              className="py-2 px-3.5 bg-brand-beige text-brand-brown border border-brand-brown rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:bg-brand-brown hover:text-white transition-all duration-200"
             >
               <Printer className="w-4 h-4" /> Imprimir Relatório
             </button>
             <button
               onClick={handleExportReportExcel}
-              className="py-2 px-4 bg-brand-brown hover:bg-brand-brown-hover text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-brown/10 transition-all"
+              className="py-2 px-4 bg-brand-brown hover:bg-brand-brown-hover text-white border border-brand-brown rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-brown/10 transition-all"
             >
               <Download className="w-4 h-4" /> Exportar Planilha
             </button>
@@ -203,7 +203,7 @@ export function ReportView({ state, currency }: ReportViewProps) {
             <select
               value={reportType}
               onChange={(e) => setReportType(e.target.value as ReportType)}
-              className="w-full text-xs p-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-brown dark:text-white"
+              className="w-full text-xs p-3 bg-brand-beige/30 dark:bg-[#1E1712] border border-brand-brown/40 dark:border-brand-brown/40 rounded-[5px] focus:outline-none focus:ring-1 focus:ring-brand-brown text-brand-brown dark:text-brand-beige"
             >
               <option value="fluxo">Fluxo de Caixa Geral</option>
               <option value="receitas">Relatório de Receitas</option>
@@ -221,7 +221,7 @@ export function ReportView({ state, currency }: ReportViewProps) {
             <select
               value={period}
               onChange={(e) => setPeriod(e.target.value as PeriodType)}
-              className="w-full text-xs p-3 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-brown dark:text-white"
+              className="w-full text-xs p-3 bg-brand-beige/30 dark:bg-[#1E1712] border border-brand-brown/40 dark:border-brand-brown/40 rounded-[5px] focus:outline-none focus:ring-1 focus:ring-brand-brown text-brand-brown dark:text-brand-beige"
             >
               <option value="dia">Hoje (13/07/2026)</option>
               <option value="semana">Últimos 7 dias</option>
@@ -257,7 +257,7 @@ export function ReportView({ state, currency }: ReportViewProps) {
       </div>
 
       {/* Main Report Document Sheet (Elegant printable card) */}
-      <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-3xl p-6 md:p-8 shadow-sm print:shadow-none print:border-none print:p-0 transition-all">
+      <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-6 md:p-8 shadow-sm print:shadow-none print:border-none print:p-0 transition-all">
         
         {/* Document Header */}
         <div className="flex items-start justify-between pb-6 border-b-2 border-brand-brown/15 mb-6">
@@ -280,7 +280,7 @@ export function ReportView({ state, currency }: ReportViewProps) {
         </div>
 
         {/* Document Meta Information */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-neutral-50 dark:bg-neutral-900/40 rounded-2xl mb-8 text-xs">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-neutral-50 dark:bg-neutral-900/40 rounded-[5px] mb-8 text-xs">
           <div>
             <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">Compilador</span>
             <div className="font-semibold text-neutral-800 dark:text-neutral-200">Ana Reis</div>
@@ -305,21 +305,21 @@ export function ReportView({ state, currency }: ReportViewProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
           {reportType === 'fluxo' || reportType === 'lucro' ? (
             <>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-emerald-50/20 dark:bg-emerald-950/10">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-emerald-50/20 dark:bg-emerald-950/10">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Total de Entradas</span>
                   <TrendingUp className="w-4 h-4 text-emerald-600" />
                 </div>
                 <div className="text-lg font-bold text-emerald-600 font-mono">{formatCurrency(reportStats.totalEntradas)}</div>
               </div>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-rose-50/20 dark:bg-rose-950/10">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-rose-50/20 dark:bg-rose-950/10">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Total de Saídas</span>
                   <TrendingDown className="w-4 h-4 text-rose-600" />
                 </div>
                 <div className="text-lg font-bold text-rose-600 font-mono">{formatCurrency(reportStats.totalSaidas)}</div>
               </div>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-brand-beige-light dark:bg-neutral-900/50">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-brand-beige-light dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Resultado Líquido</span>
                   <DollarSign className="w-4 h-4 text-brand-brown" />
@@ -331,21 +331,21 @@ export function ReportView({ state, currency }: ReportViewProps) {
             </>
           ) : reportType === 'vendas' ? (
             <>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-neutral-50 dark:bg-neutral-900/50">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-neutral-50 dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Faturamento Bruto</span>
                   <TrendingUp className="w-4 h-4 text-emerald-600" />
                 </div>
                 <div className="text-lg font-bold text-emerald-600 font-mono">{formatCurrency(reportStats.totalVendasValor)}</div>
               </div>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-neutral-50 dark:bg-neutral-900/50">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-neutral-50 dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Total de Pedidos</span>
                   <Award className="w-4 h-4 text-brand-brown" />
                 </div>
                 <div className="text-lg font-bold text-neutral-800 dark:text-neutral-200">{reportStats.totalVendasQuantidade} pedidos</div>
               </div>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-neutral-50 dark:bg-neutral-900/50">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-neutral-50 dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Ticket Médio</span>
                   <DollarSign className="w-4 h-4 text-brand-brown" />
@@ -355,21 +355,21 @@ export function ReportView({ state, currency }: ReportViewProps) {
             </>
           ) : (
             <>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-neutral-50 dark:bg-neutral-900/50">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-neutral-50 dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Total de Clientes</span>
                   <Award className="w-4 h-4 text-brand-brown" />
                 </div>
                 <div className="text-lg font-bold text-neutral-800 dark:text-neutral-200">{reportStats.customerCount} clientes</div>
               </div>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-neutral-50 dark:bg-neutral-900/50">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-neutral-50 dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Produtos no Menu</span>
                   <Layers className="w-4 h-4 text-brand-brown" />
                 </div>
                 <div className="text-lg font-bold text-neutral-800 dark:text-neutral-200">{reportStats.productCount} SKUs</div>
               </div>
-              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-neutral-50 dark:bg-neutral-900/50">
+              <div className="p-4 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-neutral-50 dark:bg-neutral-900/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs text-neutral-400">Estoque de Alerta</span>
                   <TrendingDown className="w-4 h-4 text-rose-500" />
@@ -517,7 +517,7 @@ export function ReportView({ state, currency }: ReportViewProps) {
 
             {reportType === 'lucro' && (
               <div className="space-y-4">
-                <div className="p-4 border border-neutral-100 dark:border-neutral-800 rounded-2xl">
+                <div className="p-4 border border-neutral-100 dark:border-neutral-800 rounded-[5px]">
                   <h5 className="font-semibold text-neutral-800 dark:text-brand-beige mb-3 text-xs">Resumo Macro Gerencial</h5>
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between py-1 border-b">

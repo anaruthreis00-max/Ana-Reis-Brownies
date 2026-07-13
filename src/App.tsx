@@ -23,6 +23,17 @@ import { CrudTable, Column } from './components/CrudTable';
 import { EntityForm } from './components/Forms';
 import { ReportView } from './components/ReportView';
 
+// Firebase imports
+import { onAuthStateChanged } from 'firebase/auth';
+import { 
+  auth, 
+  logoutUser, 
+  saveUserDataDoc, 
+  saveUserConfigDoc, 
+  getUserDataDoc, 
+  getUserConfigDoc 
+} from './firebase';
+
 // Import Types
 import { 
   Category, 
@@ -105,10 +116,29 @@ export default function App() {
     return saved ? JSON.parse(saved) : initialConfig;
   });
 
-  // 2. Authentication & UI Control States
+  // 2. Authentication, UI Control, and Firebase Synchronization States
   const [userEmail, setUserEmail] = useState<string | null>(() => {
     return localStorage.getItem('ar_user_email');
   });
+
+  const [userId, setUserId] = useState<string | null>(() => {
+    return localStorage.getItem('ar_user_id');
+  });
+
+  const [userName, setUserName] = useState<string | null>(() => {
+    return localStorage.getItem('ar_user_name');
+  });
+
+  const [userPhoto, setUserPhoto] = useState<string | null>(() => {
+    return localStorage.getItem('ar_user_photo');
+  });
+
+  const [isGoogleUser, setIsGoogleUser] = useState<boolean>(() => {
+    return localStorage.getItem('ar_is_google_user') === 'true';
+  });
+
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isCloudLoaded, setIsCloudLoaded] = useState(false);
 
   const [activeScreen, setActiveScreen] = useState<ScreenType>('dashboard');
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -121,48 +151,175 @@ export default function App() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formInitialData, setFormInitialData] = useState<any | null>(null);
 
-  // 3. Sync states to localStorage
+  // Google Auth observer effect
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setUserId(user.uid);
+        setUserName(user.displayName);
+        setUserPhoto(user.photoURL);
+        setIsGoogleUser(true);
+        setUserEmail(user.email);
+        
+        localStorage.setItem('ar_user_email', user.email || '');
+        localStorage.setItem('ar_user_id', user.uid);
+        if (user.displayName) localStorage.setItem('ar_user_name', user.displayName);
+        if (user.photoURL) localStorage.setItem('ar_user_photo', user.photoURL);
+        localStorage.setItem('ar_is_google_user', 'true');
+      } else {
+        const isGoogle = localStorage.getItem('ar_is_google_user') === 'true';
+        if (isGoogle) {
+          // If logged out
+          setUserId(null);
+          setUserName(null);
+          setUserPhoto(null);
+          setIsGoogleUser(false);
+          setUserEmail(null);
+          setIsCloudLoaded(false);
+
+          localStorage.removeItem('ar_user_email');
+          localStorage.removeItem('ar_user_id');
+          localStorage.removeItem('ar_user_name');
+          localStorage.removeItem('ar_user_photo');
+          localStorage.removeItem('ar_is_google_user');
+        }
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Sync state FROM Firestore on Google Login
+  useEffect(() => {
+    if (!userId) {
+      setIsCloudLoaded(false);
+      return;
+    }
+
+    const loadCloudData = async () => {
+      setIsSyncing(true);
+      try {
+        const cloudConfig = await getUserConfigDoc(userId);
+        if (cloudConfig) {
+          const cloudCategories = await getUserDataDoc(userId, 'categories');
+          const cloudProducts = await getUserDataDoc(userId, 'products');
+          const cloudInventory = await getUserDataDoc(userId, 'inventory');
+          const cloudCustomers = await getUserDataDoc(userId, 'customers');
+          const cloudSuppliers = await getUserDataDoc(userId, 'suppliers');
+          const cloudSales = await getUserDataDoc(userId, 'sales');
+          const cloudRevenues = await getUserDataDoc(userId, 'revenues');
+          const cloudExpenses = await getUserDataDoc(userId, 'expenses');
+          const cloudCashFlow = await getUserDataDoc(userId, 'cashFlow');
+
+          if (cloudCategories) setCategories(cloudCategories);
+          if (cloudProducts) setProducts(cloudProducts);
+          if (cloudInventory) setInventory(cloudInventory);
+          if (cloudCustomers) setCustomers(cloudCustomers);
+          if (cloudSuppliers) setSuppliers(cloudSuppliers);
+          if (cloudSales) setSales(cloudSales);
+          if (cloudRevenues) setRevenues(cloudRevenues);
+          if (cloudExpenses) setExpenses(cloudExpenses);
+          if (cloudCashFlow) setCashFlow(cloudCashFlow);
+          setConfig(cloudConfig);
+          
+          addToast('Dados do ERP sincronizados da nuvem com sucesso!', 'success');
+        } else {
+          // Sync existing local state to Firestore as initial seed
+          await saveUserConfigDoc(userId, config);
+          await saveUserDataDoc(userId, 'categories', categories);
+          await saveUserDataDoc(userId, 'products', products);
+          await saveUserDataDoc(userId, 'inventory', inventory);
+          await saveUserDataDoc(userId, 'customers', customers);
+          await saveUserDataDoc(userId, 'suppliers', suppliers);
+          await saveUserDataDoc(userId, 'sales', sales);
+          await saveUserDataDoc(userId, 'revenues', revenues);
+          await saveUserDataDoc(userId, 'expenses', expenses);
+          await saveUserDataDoc(userId, 'cashFlow', cashFlow);
+
+          addToast('Banco de dados em nuvem inicializado!', 'success');
+        }
+        setIsCloudLoaded(true);
+      } catch (err) {
+        console.error("Erro ao sincronizar do Firestore:", err);
+        addToast('Conexão instável. Operando em modo offline com segurança.', 'warning');
+      } finally {
+        setIsSyncing(false);
+      }
+    };
+
+    loadCloudData();
+  }, [userId]);
+
+  // 3. Sync states to localStorage and Cloud (if logged in and cloud data is loaded)
   useEffect(() => {
     localStorage.setItem('ar_categories', JSON.stringify(categories));
-  }, [categories]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'categories', categories).catch(console.error);
+    }
+  }, [categories, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_products', JSON.stringify(products));
-  }, [products]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'products', products).catch(console.error);
+    }
+  }, [products, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_inventory', JSON.stringify(inventory));
-  }, [inventory]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'inventory', inventory).catch(console.error);
+    }
+  }, [inventory, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_customers', JSON.stringify(customers));
-  }, [customers]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'customers', customers).catch(console.error);
+    }
+  }, [customers, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_suppliers', JSON.stringify(suppliers));
-  }, [suppliers]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'suppliers', suppliers).catch(console.error);
+    }
+  }, [suppliers, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_sales', JSON.stringify(sales));
-  }, [sales]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'sales', sales).catch(console.error);
+    }
+  }, [sales, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_revenues', JSON.stringify(revenues));
-  }, [revenues]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'revenues', revenues).catch(console.error);
+    }
+  }, [revenues, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_expenses', JSON.stringify(expenses));
-  }, [expenses]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'expenses', expenses).catch(console.error);
+    }
+  }, [expenses, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_cashflow', JSON.stringify(cashFlow));
-  }, [cashFlow]);
+    if (userId && isCloudLoaded) {
+      saveUserDataDoc(userId, 'cashFlow', cashFlow).catch(console.error);
+    }
+  }, [cashFlow, userId, isCloudLoaded]);
 
   useEffect(() => {
     localStorage.setItem('ar_config', JSON.stringify({ ...config, theme: 'light' }));
-    // Always enforce light mode globally
     document.documentElement.classList.remove('dark');
-  }, [config]);
+    if (userId && isCloudLoaded) {
+      saveUserConfigDoc(userId, config).catch(console.error);
+    }
+  }, [config, userId, isCloudLoaded]);
 
   // Toast notifier helper
   const addToast = (message: string, type: ToastType = 'success') => {
@@ -177,14 +334,57 @@ export default function App() {
   // 4. Handle Login & Logout
   const handleLogin = (email: string) => {
     setUserEmail(email);
+    setUserId(null);
+    setUserName('Ana Reis');
+    setUserPhoto(null);
+    setIsGoogleUser(false);
+    setIsCloudLoaded(false);
+
     localStorage.setItem('ar_user_email', email);
+    localStorage.removeItem('ar_user_id');
+    localStorage.removeItem('ar_user_name');
+    localStorage.removeItem('ar_user_photo');
+    localStorage.removeItem('ar_is_google_user');
     addToast('Bem-vinda, Ana Reis! Autenticação realizada com sucesso.', 'success');
   };
 
-  const handleLogout = () => {
-    setUserEmail(null);
-    localStorage.removeItem('ar_user_email');
-    addToast('Sessão encerrada com segurança.', 'info');
+  const handleGoogleLogin = (email: string, displayName: string, photoURL: string, uid: string) => {
+    setUserEmail(email);
+    setUserId(uid);
+    setUserName(displayName);
+    setUserPhoto(photoURL);
+    setIsGoogleUser(true);
+
+    localStorage.setItem('ar_user_email', email);
+    localStorage.setItem('ar_user_id', uid);
+    localStorage.setItem('ar_user_name', displayName);
+    localStorage.setItem('ar_user_photo', photoURL);
+    localStorage.setItem('ar_is_google_user', 'true');
+    addToast(`Bem-vinda, ${displayName}! Autenticação Google realizada com sucesso.`, 'success');
+  };
+
+  const handleLogout = async () => {
+    try {
+      if (isGoogleUser) {
+        await logoutUser();
+      }
+      setUserEmail(null);
+      setUserId(null);
+      setUserName(null);
+      setUserPhoto(null);
+      setIsGoogleUser(false);
+      setIsCloudLoaded(false);
+
+      localStorage.removeItem('ar_user_email');
+      localStorage.removeItem('ar_user_id');
+      localStorage.removeItem('ar_user_name');
+      localStorage.removeItem('ar_user_photo');
+      localStorage.removeItem('ar_is_google_user');
+      addToast('Sessão encerrada com segurança.', 'info');
+    } catch (err) {
+      console.error(err);
+      addToast('Erro ao encerrar sessão.', 'error');
+    }
   };
 
   // 5. Dynamic Currency Formatting
@@ -638,6 +838,7 @@ export default function App() {
       <>
         <LoginView 
           onLogin={handleLogin} 
+          onGoogleLogin={handleGoogleLogin}
           currency={config.currency} 
           expectedEmail={config.loginEmail || 'contato@anareis.com.br'}
           expectedPassword={config.loginPassword || 'brownie123'}
@@ -860,6 +1061,10 @@ export default function App() {
         setActiveScreen={setActiveScreen} 
         onLogout={handleLogout}
         companyName={config.companyName}
+        userName={userName}
+        userPhoto={userPhoto}
+        isGoogleUser={isGoogleUser}
+        isSyncing={isSyncing}
       />
 
       {/* Main Panel Frame */}
@@ -870,9 +1075,9 @@ export default function App() {
           <div className="relative max-w-md w-full">
             <button
               onClick={() => setShowGlobalSearch(true)}
-              className="w-full text-left pl-10 pr-4 py-2 bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 text-xs text-neutral-400 hover:text-neutral-500 rounded-2xl flex items-center gap-2 shadow-inner"
+              className="relative w-full text-left pl-10 pr-4 py-2 bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 text-xs text-neutral-400 hover:text-neutral-500 rounded-2xl flex items-center gap-2 shadow-inner"
             >
-              <Search className="w-4 h-4 absolute left-3.5 text-neutral-400" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
               Pesquisa global inteligente...
             </button>
           </div>
@@ -1072,7 +1277,7 @@ export default function App() {
         )}
 
         {activeScreen === 'config' && (
-          <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-3xl p-6 md:p-8 shadow-sm space-y-6">
+          <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-6 md:p-8 shadow-sm space-y-6">
             <div>
               <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-lg tracking-tight">Configurações do ERP</h3>
               <p className="text-xs text-neutral-400 dark:text-neutral-500 font-light">Customize a moeda, identidade visual do seu atelier e preferências globais.</p>
@@ -1137,13 +1342,13 @@ export default function App() {
             <div className="pt-4 flex flex-col sm:flex-row justify-between items-center gap-3 border-t">
               <button 
                 onClick={handleClearForProduction} 
-                className="w-full sm:w-auto py-2.5 px-4 bg-amber-50 text-amber-800 dark:bg-amber-950/20 dark:text-amber-400 border border-amber-200 dark:border-amber-900/40 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-amber-100 transition-all shadow-sm"
+                className="w-full sm:w-auto py-2.5 px-4 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-200 border border-amber-300 dark:border-amber-900/40 rounded-[5px] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-amber-100 dark:hover:bg-amber-950/60 transition-all shadow-sm"
               >
                 <Database className="w-4 h-4" /> Zerar Banco para Produção
               </button>
               <button 
                 onClick={handleResetData} 
-                className="w-full sm:w-auto py-2.5 px-4 bg-rose-50 text-rose-700 dark:bg-rose-950/20 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-rose-100 transition-all"
+                className="w-full sm:w-auto py-2.5 px-4 bg-rose-50 text-rose-950 dark:bg-rose-950/40 dark:text-rose-200 border border-rose-300 dark:border-rose-900/40 rounded-[5px] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-all"
               >
                 <RotateCcw className="w-4 h-4" /> Restaurar Padrões de Fábrica
               </button>
@@ -1152,7 +1357,7 @@ export default function App() {
         )}
 
         {activeScreen === 'backup' && (
-          <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-3xl p-6 md:p-8 shadow-sm space-y-6">
+          <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-6 md:p-8 shadow-sm space-y-6">
             <div>
               <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-lg tracking-tight">Painel de Backups</h3>
               <p className="text-xs text-neutral-400 dark:text-neutral-500 font-light">Exporte todo o seu banco de dados financeiro local ou restaure arquivos de salvamentos anteriores.</p>
@@ -1161,7 +1366,7 @@ export default function App() {
             <div className="h-[1px] bg-brand-beige/40 dark:bg-neutral-800/60"></div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-brand-beige-light/40 dark:bg-neutral-900/40 text-center space-y-4 flex flex-col items-center justify-center">
+              <div className="p-6 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-brand-beige-light/40 dark:bg-neutral-900/40 text-center space-y-4 flex flex-col items-center justify-center">
                 <Database className="w-10 h-10 text-brand-brown" />
                 <div className="space-y-1">
                   <h4 className="font-display font-bold text-sm text-neutral-800 dark:text-brand-beige">Exportar Salva-Vidas</h4>
@@ -1175,7 +1380,7 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="p-6 border border-brand-beige dark:border-neutral-800 rounded-2xl bg-neutral-50 dark:bg-neutral-900/30 text-center space-y-4 flex flex-col items-center justify-center relative">
+              <div className="p-6 border border-brand-beige dark:border-neutral-800 rounded-[5px] bg-neutral-50 dark:bg-neutral-900/30 text-center space-y-4 flex flex-col items-center justify-center relative">
                 <Upload className="w-10 h-10 text-neutral-400" />
                 <div className="space-y-1">
                   <h4 className="font-display font-bold text-sm text-neutral-800 dark:text-brand-beige">Restaurar de Backup</h4>
@@ -1188,7 +1393,7 @@ export default function App() {
                     onChange={handleRestoreBackup}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full"
                   />
-                  <button className="py-2.5 px-4 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 rounded-xl text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 transition-all pointer-events-none">
+                  <button className="py-2.5 px-4 bg-brand-beige text-brand-brown border border-brand-brown rounded-xl text-xs font-semibold hover:bg-brand-brown hover:text-white transition-all duration-200 pointer-events-none">
                     Selecionar Arquivo .json
                   </button>
                 </div>
@@ -1217,7 +1422,7 @@ export default function App() {
       {/* Global search overlay menu */}
       {showGlobalSearch && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-start justify-center z-50 p-4 pt-16">
-          <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-3xl w-full max-w-xl p-6 relative shadow-2xl animate-fade-in">
+          <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] w-full max-w-xl p-6 relative shadow-2xl animate-fade-in">
             <button
               onClick={() => { setShowGlobalSearch(false); setGlobalSearchTerm(''); }}
               className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-600 rounded-full p-1"

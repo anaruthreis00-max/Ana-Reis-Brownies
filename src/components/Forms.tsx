@@ -213,21 +213,21 @@ export function EntityForm({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-3xl w-full max-w-2xl p-6 md:p-8 relative shadow-2xl my-8 transition-all animate-fade-in max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div className="bg-[#FAF8F5] border-2 border-brand-brown rounded-[5px] w-full max-w-2xl p-6 md:p-8 relative shadow-2xl my-8 transition-all animate-fade-in max-h-[90vh] overflow-y-auto no-scrollbar">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-brand-beige/30 dark:border-neutral-800/50 mb-6">
+        <div className="flex items-center justify-between pb-4 border-b-2 border-brand-brown/15 mb-6">
           <div>
-            <span className="text-[10px] uppercase font-bold text-brand-brown tracking-widest bg-brand-beige px-2 py-0.5 rounded-full dark:bg-neutral-800 dark:text-brand-beige">
+            <span className="text-[10px] uppercase font-bold text-brand-brown tracking-widest bg-brand-beige px-2 py-0.5 rounded-[5px] border border-brand-brown/25">
               {entityType.toUpperCase()}
             </span>
-            <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-xl mt-1 tracking-tight">
+            <h3 className="font-display font-bold text-brand-brown text-xl mt-1 tracking-tight">
               {isEdit ? 'Editar Registro' : 'Novo Cadastro'}
             </h3>
           </div>
           <button
             onClick={onCancel}
-            className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-colors text-neutral-400 hover:text-neutral-600"
+            className="p-1.5 hover:bg-brand-brown hover:text-white rounded-[5px] border border-brand-brown/15 transition-colors text-brand-brown"
           >
             <X className="w-5.5 h-5.5" />
           </button>
@@ -261,7 +261,7 @@ export function EntityForm({
                       className={`p-3 rounded-xl text-xs font-semibold border transition-all ${
                         formData.type === t 
                           ? 'bg-brand-brown text-white border-brand-brown' 
-                          : 'bg-neutral-50 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400'
+                          : 'bg-brand-beige text-brand-brown border-brand-brown hover:bg-brand-brown hover:text-white'
                       }`}
                     >
                       {t}
@@ -629,7 +629,7 @@ export function EntityForm({
                   <button
                     type="button"
                     onClick={addProductToSale}
-                    className="py-1 px-3 bg-white dark:bg-neutral-800 border border-brand-brown/10 rounded-lg text-[10px] font-bold text-brand-brown dark:text-brand-beige hover:bg-brand-beige/20 flex items-center gap-1 transition-all"
+                    className="py-1 px-3 bg-brand-beige text-brand-brown border border-brand-brown rounded-lg text-[10px] font-bold hover:bg-brand-brown hover:text-white flex items-center gap-1 transition-all"
                   >
                     <Plus className="w-3.5 h-3.5" /> Adicionar Brownie
                   </button>
@@ -1023,17 +1023,17 @@ export function EntityForm({
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-6 border-t border-brand-beige/30 dark:border-neutral-800/50 mt-8">
+          <div className="flex items-center justify-end gap-3 pt-6 border-t-2 border-brand-brown/15 mt-8">
             <button
               type="button"
               onClick={onCancel}
-              className="py-2.5 px-5 bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 text-neutral-700 dark:text-neutral-300 rounded-xl text-xs font-semibold transition-all"
+              className="py-2.5 px-5 bg-[#FAF5EE] text-brand-brown border border-brand-brown rounded-[5px] text-xs font-semibold hover:bg-brand-brown hover:text-white transition-all duration-200"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="py-2.5 px-6 bg-brand-brown hover:bg-brand-brown-hover text-white rounded-xl text-xs font-semibold shadow-lg shadow-brand-brown/15 transition-all active:scale-[0.98]"
+              className="py-2.5 px-6 bg-brand-brown hover:bg-brand-brown-hover text-white border border-brand-brown rounded-[5px] text-xs font-bold shadow-md transition-all active:scale-[0.98]"
             >
               Salvar Registro
             </button>

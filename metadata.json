@@ -1,6 +1,6 @@
 {
-  "name": "Ana Reis - Controle Financeiro",
-  "description": "Sistema completo de controle financeiro, estoque e fluxo de caixa para a loja de brownies Ana Reis.",
+  "name": "Ana Reis Brownies - ERP",
+  "description": "Sistema completo de controle financeiro, fluxo de caixa e gestão de estoque integrado com autenticação Google e sincronização em nuvem Firebase Firestore para Ana Reis Brownies.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

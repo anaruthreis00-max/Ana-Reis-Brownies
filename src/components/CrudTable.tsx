@@ -15,7 +15,9 @@ import {
   Filter,
   RefreshCw,
   X,
-  FileSpreadsheet
+  FileSpreadsheet,
+  List,
+  LayoutGrid
 } from 'lucide-react';
 import { exportToCSV, exportToXLSX, importFromExcelOrCSV } from '../utils/excel';
 
@@ -77,6 +79,8 @@ export function CrudTable<T extends { id: string; [key: string]: any }>({
   const [importingFile, setImportingFile] = useState<File | null>(null);
   const [importStatus, setImportStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [importError, setImportError] = useState('');
+
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   // 1. Reset selection helper
   const resetSelection = () => setSelectedIds(new Set());
@@ -278,7 +282,7 @@ export function CrudTable<T extends { id: string; [key: string]: any }>({
   };
 
   return (
-    <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-3xl overflow-hidden shadow-sm transition-all animate-fade-in">
+    <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] overflow-hidden shadow-sm transition-all animate-fade-in">
       
       {/* Table Header Section */}
       <div className="p-6 border-b border-brand-beige/50 dark:border-neutral-800/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -292,11 +296,11 @@ export function CrudTable<T extends { id: string; [key: string]: any }>({
         </div>
         
         {/* Actions bar (Add, Import, Export) */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-row items-center gap-2 shrink-0 overflow-x-auto md:overflow-visible">
           {onAddClick && (
             <button
               onClick={onAddClick}
-              className="py-2 px-4 bg-brand-brown hover:bg-brand-brown-hover text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-brown/10 transition-all active:scale-[0.98]"
+              className="py-2 px-4 bg-brand-brown hover:bg-brand-brown-hover text-white rounded-[5px] text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-brand-brown/10 transition-all active:scale-[0.98] shrink-0"
             >
               <Plus className="w-4 h-4" /> Novo Registro
             </button>
@@ -305,37 +309,37 @@ export function CrudTable<T extends { id: string; [key: string]: any }>({
           {onImport && (
             <button
               onClick={() => setShowImportModal(true)}
-              className="py-2 px-3.5 bg-brand-beige/70 hover:bg-brand-beige text-brand-brown dark:bg-neutral-800 dark:hover:bg-neutral-750 dark:text-neutral-200 border border-brand-brown/10 dark:border-transparent rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all"
+              className="py-2 px-3.5 bg-brand-beige hover:bg-brand-brown hover:text-white text-brand-brown border border-brand-brown rounded-[5px] text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] shrink-0"
             >
               <Upload className="w-4 h-4" /> Importar Planilha
             </button>
           )}
 
           {/* Export dropdown */}
-          <div className="relative group">
-            <button className="py-2 px-3.5 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-750 text-neutral-700 dark:text-neutral-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all">
+          <div className="relative group shrink-0">
+            <button className="py-2 px-3.5 bg-brand-beige hover:bg-brand-brown hover:text-white text-brand-brown border border-brand-brown rounded-[5px] text-xs font-semibold flex items-center gap-1.5 transition-all duration-200">
               <Download className="w-4 h-4" /> Exportar <ChevronDown className="w-3.5 h-3.5" />
             </button>
-            <div className="absolute right-0 top-full mt-1.5 w-48 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-xl z-20 hidden group-hover:block hover:block">
+            <div className="absolute right-0 top-full mt-1.5 w-48 bg-[#FAF8F5] dark:bg-brand-dark-card border border-brand-brown rounded-[5px] shadow-xl z-20 hidden group-hover:block hover:block">
               <div className="p-1.5 space-y-1">
                 <div className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider px-2.5 py-1">CSV (Texto Separado)</div>
-                <button onClick={() => handleExportCSV('filtered')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-beige/50 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5">
+                <button onClick={() => handleExportCSV('filtered')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-brown/10 rounded-[3px] text-brand-brown dark:text-brand-beige flex items-center gap-1.5">
                   Filtrados ({processedData.length})
                 </button>
                 {selectedIds.size > 0 && (
-                  <button onClick={() => handleExportCSV('selected')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-beige/50 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5">
+                  <button onClick={() => handleExportCSV('selected')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-brown/10 rounded-[3px] text-brand-brown dark:text-brand-beige flex items-center gap-1.5">
                     Selecionados ({selectedIds.size})
                   </button>
                 )}
-                <button onClick={() => handleExportCSV('all')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-beige/50 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5">
+                <button onClick={() => handleExportCSV('all')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-brown/10 rounded-[3px] text-brand-brown dark:text-brand-beige flex items-center gap-1.5">
                   Todos ({data.length})
                 </button>
-                <div className="h-[1px] bg-neutral-150 dark:bg-neutral-800 my-1"></div>
+                <div className="h-[1px] bg-brand-brown/20 my-1"></div>
                 <div className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider px-2.5 py-1">Excel (.xlsx)</div>
-                <button onClick={() => handleExportExcel('filtered')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-beige/50 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                <button onClick={() => handleExportExcel('filtered')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-brown/10 rounded-[3px] text-brand-brown dark:text-brand-beige flex items-center gap-1.5 font-medium">
                   <FileSpreadsheet className="w-3.5 h-3.5" /> Filtrados
                 </button>
-                <button onClick={() => handleExportExcel('all')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-beige/50 dark:hover:bg-neutral-800 rounded-lg text-neutral-700 dark:text-neutral-200 flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                <button onClick={() => handleExportExcel('all')} className="w-full text-left text-xs px-2.5 py-2 hover:bg-brand-brown/10 rounded-[3px] text-brand-brown dark:text-brand-beige flex items-center gap-1.5 font-medium">
                   <FileSpreadsheet className="w-3.5 h-3.5" /> Todos
                 </button>
               </div>
@@ -345,28 +349,56 @@ export function CrudTable<T extends { id: string; [key: string]: any }>({
       </div>
 
       {/* Control Bar (Search & Filter toggles) */}
-      <div className="px-6 py-4 bg-neutral-50 dark:bg-brand-dark-card/50 border-b border-brand-beige/30 dark:border-neutral-800/30 flex flex-col md:flex-row gap-3 items-center">
+      <div className="px-6 py-4 bg-brand-beige/20 border-b border-brand-brown/20 flex flex-col md:flex-row gap-3 items-center">
         <div className="relative w-full md:flex-1">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-400">
-            <Search className="w-4 h-4" />
-          </div>
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-brown pointer-events-none" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="block w-full pl-10 pr-4 py-2.5 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl text-xs placeholder-neutral-400 focus:outline-none focus:ring-1.5 focus:ring-brand-brown dark:text-white transition-all shadow-inner"
+            className="block w-full pl-10 pr-4 py-2.5 bg-white border border-brand-brown rounded-2xl text-xs placeholder-neutral-400 focus:outline-none focus:bg-brand-beige/20 focus:ring-1 focus:ring-brand-brown transition-all shadow-inner"
             placeholder={searchPlaceholder}
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
+        <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
+          {/* List/Grid View Toggle */}
+          <div className="flex items-center bg-brand-beige border border-brand-brown rounded-[5px] p-0.5 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              className={`py-1.5 px-3 rounded-[3px] transition-all flex items-center gap-1 text-xs font-bold ${
+                viewMode === 'list'
+                  ? 'bg-brand-brown text-white shadow-sm'
+                  : 'text-brand-brown hover:bg-brand-brown/10'
+              }`}
+              title="Visualização em Lista"
+            >
+              <List className="w-3.5 h-3.5" />
+              <span>Lista</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`py-1.5 px-3 rounded-[3px] transition-all flex items-center gap-1 text-xs font-bold ${
+                viewMode === 'grid'
+                  ? 'bg-brand-brown text-white shadow-sm'
+                  : 'text-brand-brown hover:bg-brand-brown/10'
+              }`}
+              title="Visualização em Grade"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Grade</span>
+            </button>
+          </div>
+
           {filterFields.length > 0 && (
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`py-2.5 px-4 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border transition-all w-full justify-center md:w-auto ${
+              className={`py-2.5 px-4 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border transition-all duration-200 w-full justify-center md:w-auto ${
                 showFilters 
-                  ? 'bg-brand-beige text-brand-brown border-brand-brown/20 dark:bg-neutral-800 dark:text-brand-beige' 
-                  : 'bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
+                  ? 'bg-brand-brown text-white border-brand-brown' 
+                  : 'bg-brand-beige text-brand-brown border-brand-brown hover:bg-brand-brown hover:text-white'
               }`}
             >
               <Filter className="w-4 h-4" /> Filtros {Object.keys(filterValues).filter(k => filterValues[k]).length > 0 && `(${Object.keys(filterValues).filter(k => filterValues[k]).length})`}
@@ -461,84 +493,72 @@ export function CrudTable<T extends { id: string; [key: string]: any }>({
         </div>
       )}
 
-      {/* Main Table Structure */}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[700px] text-left border-collapse">
-          <thead>
-            <tr className="bg-neutral-50 dark:bg-neutral-900/60 text-[10px] uppercase font-bold text-neutral-400 dark:text-neutral-500 tracking-wider border-b border-brand-beige/30 dark:border-neutral-800/30">
-              <th className="py-4 px-6 w-12 text-center select-none">
-                <input
-                  type="checkbox"
-                  checked={isAllSelected}
-                  onChange={handleSelectAll}
-                  className="rounded border-neutral-300 text-brand-brown focus:ring-brand-brown w-4 h-4"
-                />
-              </th>
-              {columns.map((col) => (
-                <th
-                  key={col.key.toString()}
-                  onClick={() => col.sortable !== false && handleSort(col.key.toString())}
-                  className={`py-4 px-4 font-bold select-none ${col.sortable !== false ? 'cursor-pointer hover:text-brand-brown dark:hover:text-brand-beige' : ''}`}
-                >
-                  <div className="flex items-center gap-1">
-                    {col.label}
-                    {col.sortable !== false && (
-                      sortConfig?.key === col.key.toString() ? (
-                        sortConfig.direction === 'asc' ? <ChevronUp className="w-3.5 h-3.5 text-brand-brown" /> : <ChevronDown className="w-3.5 h-3.5 text-brand-brown" />
-                      ) : (
-                        <ChevronsUpDown className="w-3.5 h-3.5 text-neutral-300 hover:text-neutral-400 shrink-0" />
-                      )
-                    )}
-                  </div>
-                </th>
-              ))}
-              <th className="py-4 px-6 w-28 text-right">Ações</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-brand-beige/20 dark:divide-neutral-800/40 text-xs font-medium text-neutral-700 dark:text-neutral-300">
-            {paginatedData.length === 0 ? (
-              <tr>
-                <td colSpan={columns.length + 2} className="py-12 px-6 text-center text-neutral-400 dark:text-neutral-500 font-light">
-                  Nenhum registro encontrado nesta exibição.
-                </td>
-              </tr>
-            ) : (
-              paginatedData.map((item) => (
-                <tr
+      {/* Main Structure (List vs Grid) */}
+      {viewMode === 'grid' ? (
+        <div className="p-6">
+          {paginatedData.length === 0 ? (
+            <div className="py-12 text-center text-neutral-400 font-light text-xs font-sans">
+              Nenhum registro encontrado nesta exibição.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {paginatedData.map((item) => (
+                <div
                   key={item.id}
-                  className={`hover:bg-brand-beige/10 dark:hover:bg-neutral-800/10 transition-colors ${selectedIds.has(item.id) ? 'bg-brand-beige/20 dark:bg-neutral-800/20' : ''}`}
+                  className={`bg-white border-2 border-brand-brown rounded-[5px] p-5 shadow-sm transition-all flex flex-col justify-between hover:shadow-md ${
+                    selectedIds.has(item.id) ? 'ring-2 ring-brand-brown bg-brand-beige/20' : ''
+                  }`}
                 >
-                  <td className="py-3 px-6 text-center">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.has(item.id)}
-                      onChange={() => handleSelectRow(item.id)}
-                      className="rounded border-neutral-300 text-brand-brown focus:ring-brand-brown w-4 h-4"
-                    />
-                  </td>
-                  {columns.map((col) => (
-                    <td key={col.key.toString()} className="py-3 px-4 truncate max-w-[200px]">
-                      {col.render ? col.render(item) : item[col.key.toString()]}
-                    </td>
-                  ))}
-                  <td className="py-3 px-6 text-right">
-                    <div className="flex items-center justify-end gap-1">
+                  <div className="flex flex-col h-full justify-between space-y-4">
+                    <div>
+                      {/* Header of card */}
+                      <div className="flex items-center justify-between gap-2 border-b-2 border-brand-brown/10 pb-2.5 mb-3.5">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(item.id)}
+                            onChange={() => handleSelectRow(item.id)}
+                            className="rounded-[5px] border-brand-brown/30 text-brand-brown focus:ring-brand-brown w-4 h-4 cursor-pointer"
+                          />
+                          <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider font-mono">
+                            #{item.id.slice?.(-6) || item.id}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Text Session with light background, 5px radius and no internal lines */}
+                      <div className="bg-[#FAF8F5] border border-brand-brown/10 p-3.5 rounded-[5px] space-y-2.5 text-xs font-sans">
+                        {columns.map((col) => (
+                          <div key={col.key.toString()} className="flex justify-between items-center gap-4 py-0.5">
+                            <span className="text-brand-brown/70 font-medium shrink-0">{col.label}:</span>
+                            <span className="text-brand-brown font-bold text-right truncate max-w-[180px]">
+                              {col.render ? col.render(item) : item[col.key.toString()]}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Centered Actions row */}
+                    <div className="flex flex-wrap items-center justify-center gap-2 pt-3.5 border-t-2 border-brand-brown/10 mt-3.5">
                       {onDuplicate && (
                         <button
                           onClick={() => handleDuplicateClick(item)}
-                          className="p-1.5 text-neutral-400 hover:text-brand-brown dark:hover:text-brand-beige rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                          className="py-1.5 px-3 bg-brand-beige text-brand-brown border border-brand-brown rounded-[5px] text-[11px] font-bold flex items-center gap-1 transition-all duration-150 hover:bg-brand-brown hover:text-white"
                           title="Duplicar"
                         >
-                          <Copy className="w-4 h-4" />
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Duplicar</span>
                         </button>
                       )}
                       {onEditClick && (
                         <button
                           onClick={() => onEditClick(item)}
-                          className="p-1.5 text-neutral-400 hover:text-brand-brown dark:hover:text-brand-beige rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                          className="py-1.5 px-3 bg-amber-50 text-amber-800 border border-amber-600 rounded-[5px] text-[11px] font-bold flex items-center gap-1 transition-all duration-150 hover:bg-amber-600 hover:text-white"
                           title="Editar"
                         >
-                          <Edit className="w-4 h-4" />
+                          <Edit className="w-3.5 h-3.5" />
+                          <span>Editar</span>
                         </button>
                       )}
                       {onDelete && (
@@ -548,20 +568,123 @@ export function CrudTable<T extends { id: string; [key: string]: any }>({
                               onDelete(item);
                             }
                           }}
-                          className="p-1.5 text-neutral-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                          className="py-1.5 px-3 bg-rose-50 text-rose-700 border border-rose-600 rounded-[5px] text-[11px] font-bold flex items-center gap-1 transition-all duration-150 hover:bg-rose-600 hover:text-white"
                           title="Excluir"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Excluir</span>
                         </button>
                       )}
                     </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* Original Table Structure */
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left border-collapse">
+            <thead>
+              <tr className="bg-neutral-50 dark:bg-neutral-900/60 text-[10px] uppercase font-bold text-neutral-400 dark:text-neutral-500 tracking-wider border-b border-brand-beige/30 dark:border-neutral-800/30">
+                <th className="py-4 px-6 w-12 text-center select-none">
+                  <input
+                    type="checkbox"
+                    checked={isAllSelected}
+                    onChange={handleSelectAll}
+                    className="rounded border-neutral-300 text-brand-brown focus:ring-brand-brown w-4 h-4"
+                  />
+                </th>
+                {columns.map((col) => (
+                  <th
+                    key={col.key.toString()}
+                    onClick={() => col.sortable !== false && handleSort(col.key.toString())}
+                    className={`py-4 px-4 font-bold select-none ${col.sortable !== false ? 'cursor-pointer hover:text-brand-brown dark:hover:text-brand-beige' : ''}`}
+                  >
+                    <div className="flex items-center gap-1">
+                      {col.label}
+                      {col.sortable !== false && (
+                        sortConfig?.key === col.key.toString() ? (
+                          sortConfig.direction === 'asc' ? <ChevronUp className="w-3.5 h-3.5 text-brand-brown" /> : <ChevronDown className="w-3.5 h-3.5 text-brand-brown" />
+                        ) : (
+                          <ChevronsUpDown className="w-3.5 h-3.5 text-neutral-300 hover:text-neutral-400 shrink-0" />
+                        )
+                      )}
+                    </div>
+                  </th>
+                ))}
+                <th className="py-4 px-6 w-28 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-brand-beige/20 dark:divide-neutral-800/40 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+              {paginatedData.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length + 2} className="py-12 px-6 text-center text-neutral-400 dark:text-neutral-500 font-light">
+                    Nenhum registro encontrado nesta exibição.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                paginatedData.map((item) => (
+                  <tr
+                    key={item.id}
+                    className={`hover:bg-brand-beige/10 dark:hover:bg-neutral-800/10 transition-colors ${selectedIds.has(item.id) ? 'bg-brand-beige/20 dark:bg-neutral-800/20' : ''}`}
+                  >
+                    <td className="py-3 px-6 text-center">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.has(item.id)}
+                        onChange={() => handleSelectRow(item.id)}
+                        className="rounded border-neutral-300 text-brand-brown focus:ring-brand-brown w-4 h-4"
+                      />
+                    </td>
+                    {columns.map((col) => (
+                      <td key={col.key.toString()} className="py-3 px-4 truncate max-w-[200px]">
+                        {col.render ? col.render(item) : item[col.key.toString()]}
+                      </td>
+                    ))}
+                    <td className="py-3 px-6 text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        {onDuplicate && (
+                          <button
+                            onClick={() => handleDuplicateClick(item)}
+                            className="p-1.5 text-neutral-400 hover:text-brand-brown dark:hover:text-brand-beige rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                            title="Duplicar"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </button>
+                        )}
+                        {onEditClick && (
+                          <button
+                            onClick={() => onEditClick(item)}
+                            className="p-1.5 text-neutral-400 hover:text-brand-brown dark:hover:text-brand-beige rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                            title="Editar"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        )}
+                        {onDelete && (
+                          <button
+                            onClick={() => {
+                              if (window.confirm('Tem certeza de que deseja excluir este registro de forma permanente?')) {
+                                onDelete(item);
+                              }
+                            }}
+                            className="p-1.5 text-neutral-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/20 transition-colors"
+                            title="Excluir"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {/* Pagination Row */}
       {totalPages > 1 && (

@@ -211,7 +211,7 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-brand-brown to-brand-brown-hover rounded-3xl p-6 md:p-8 text-white relative overflow-hidden shadow-xl shadow-brand-brown/15">
+      <div className="bg-gradient-to-r from-brand-brown to-brand-brown-hover rounded-[5px] p-6 md:p-8 text-white relative overflow-hidden shadow-xl shadow-brand-brown/15">
         <div className="absolute inset-0 bg-[radial-gradient(#FAF5EE_1px,transparent_1px)] [background-size:24px_24px] opacity-10"></div>
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -225,7 +225,7 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
               Bem-vinda ao seu ERP financeiro. Suas vendas de brownies estão integradas em tempo real com o caixa, estoque e relatórios.
             </p>
           </div>
-          <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md p-4 rounded-2xl border border-white/10 self-start md:self-auto shadow-inner">
+          <div className="flex items-center gap-3 bg-white/15 backdrop-blur-md p-4 rounded-[5px] border border-white/10 self-start md:self-auto shadow-inner">
             <Calendar className="w-5 h-5 text-brand-beige shrink-0" />
             <div className="text-left">
               <div className="text-xs text-white/70 font-light">Período Selecionado</div>
@@ -238,9 +238,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Metric Card 1 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-beige/50 dark:bg-neutral-800 rounded-xl text-brand-brown">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown animate-fade-in">
               <DollarSign className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 rounded-full flex items-center gap-1">
@@ -254,9 +254,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Metric Card 2 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-beige/50 dark:bg-neutral-800 rounded-xl text-brand-brown">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown">
               <TrendingUp className="w-5 h-5" />
             </div>
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-light">Este mês</span>
@@ -268,9 +268,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Metric Card 3 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-beige/50 dark:bg-neutral-800 rounded-xl text-neutral-600 dark:text-neutral-400">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown">
               <TrendingDown className="w-5 h-5" />
             </div>
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-light">Este mês</span>
@@ -282,9 +282,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Metric Card 4 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-brown/10 dark:bg-neutral-800 rounded-xl text-brand-brown">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown">
               <Briefcase className="w-5 h-5" />
             </div>
             <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
@@ -302,9 +302,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Metric Card 5 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-beige/50 dark:bg-neutral-800 rounded-xl text-brand-brown">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown">
               <ShoppingBag className="w-5 h-5" />
             </div>
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-light">Faturamento</span>
@@ -316,9 +316,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Metric Card 6 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-beige/50 dark:bg-neutral-800 rounded-xl text-brand-brown">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown">
               <UserCheck className="w-5 h-5" />
             </div>
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-light">Consumo</span>
@@ -330,9 +330,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Metric Card 7 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-beige/50 dark:bg-neutral-800 rounded-xl text-brand-brown">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown">
               <Sparkles className="w-5 h-5" />
             </div>
             <span className="text-xs text-neutral-500 dark:text-neutral-400 font-light">Unidades</span>
@@ -344,9 +344,9 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Metric Card 8 */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all relative overflow-hidden">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm hover:shadow-md transition-all relative overflow-hidden">
           <div className="flex items-center justify-between mb-4">
-            <div className="p-2.5 bg-brand-beige/50 dark:bg-neutral-800 rounded-xl text-brand-brown">
+            <div className="p-2.5 bg-brand-brown/10 rounded-xl text-brand-brown">
               <Layers className="w-5 h-5" />
             </div>
           </div>
@@ -360,7 +360,7 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Daily Cash Flow (2/3 width on desktop) */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm lg:col-span-2">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm lg:col-span-2">
           <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-base mb-1">
             Fluxo de Caixa Diário
           </h3>
@@ -394,7 +394,7 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Top Products distribution */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm">
           <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-base mb-1">
             Brownies Mais Vendidos
           </h3>
@@ -428,7 +428,7 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
       {/* Secondary Charts Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Monthly cash flow */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm">
           <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-base mb-1">
             Fluxo Mensal Histórico
           </h3>
@@ -451,7 +451,7 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Category distribution */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm">
           <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-base mb-1">
             Receitas por Categoria
           </h3>
@@ -486,7 +486,7 @@ export function DashboardView({ state, currency }: DashboardViewProps) {
         </div>
 
         {/* Profit Evolution */}
-        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-2xl p-5 shadow-sm">
+        <div className="bg-white dark:bg-brand-dark-card border border-brand-beige dark:border-neutral-800 rounded-[5px] p-5 shadow-sm">
           <h3 className="font-display font-bold text-neutral-800 dark:text-brand-beige text-base mb-1">
             Evolução do Lucro
           </h3>

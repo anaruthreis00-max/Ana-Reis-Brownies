@@ -43,13 +43,21 @@ interface SidebarProps {
   setActiveScreen: (screen: ScreenType) => void;
   onLogout: () => void;
   companyName: string;
+  userName?: string | null;
+  userPhoto?: string | null;
+  isGoogleUser?: boolean;
+  isSyncing?: boolean;
 }
 
 export function Sidebar({
   activeScreen,
   setActiveScreen,
   onLogout,
-  companyName
+  companyName,
+  userName = 'Ana Reis',
+  userPhoto,
+  isGoogleUser = false,
+  isSyncing = false
 }: SidebarProps) {
   
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -131,7 +139,7 @@ export function Sidebar({
             
             <button
               onClick={handleToggleCollapse}
-              className={`hidden md:flex p-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded border border-brand-brown/10 hover:shadow-sm ${isCollapsed ? 'mt-1' : ''}`}
+              className={`hidden md:flex p-1 bg-brand-beige text-brand-brown hover:bg-brand-brown hover:text-white dark:bg-[#1E1712] dark:text-brand-beige dark:hover:bg-brand-brown dark:hover:text-white rounded border border-brand-brown/20 transition-all duration-200 hover:shadow-sm ${isCollapsed ? 'mt-1' : ''}`}
               title={isCollapsed ? "Expandir Menu" : "Recolher Menu"}
             >
               {isCollapsed ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
@@ -175,26 +183,47 @@ export function Sidebar({
         </div>
 
         {/* Bottom Profile / Utility Rail */}
-        <div className="p-2 border-t border-brand-beige/40 dark:border-neutral-800/40 space-y-2 flex flex-col items-center">
-          {/* Quick theme switcher removed for clean always-light mode experience */}
+        <div className="p-2 border-t border-brand-beige/40 space-y-2 flex flex-col items-center">
+          {/* Real-time Cloud Synchronization status badge */}
+          {isGoogleUser && (
+            <div className={`w-full flex items-center ${isCollapsed ? 'justify-center' : 'justify-between px-2'} py-1 bg-brand-beige/50 border border-brand-brown/10 rounded-xl`}>
+              {!isCollapsed && (
+                <span className="text-[9px] font-bold text-brand-brown/80 uppercase tracking-widest leading-none">
+                  {isSyncing ? 'Sincronizando' : 'Nuvem Ativa'}
+                </span>
+              )}
+              <span className={`w-2 h-2 rounded-full ${isSyncing ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'} shrink-0`} />
+            </div>
+          )}
 
           {/* User badge */}
           <div className={`w-full flex ${isCollapsed ? 'flex-col gap-1.5' : 'justify-between'} items-center`}>
-            <div className="flex items-center gap-1.5">
-              <div className="w-7 h-7 rounded bg-brand-beige dark:bg-neutral-800 text-brand-brown font-bold text-[10px] flex items-center justify-center border border-brand-brown/10 uppercase shrink-0">
-                AR
-              </div>
+            <div className="flex items-center gap-1.5 max-w-[80%] overflow-hidden">
+              {userPhoto ? (
+                <img 
+                  src={userPhoto} 
+                  alt={userName || 'Perfil'} 
+                  referrerPolicy="no-referrer"
+                  className="w-7 h-7 rounded border border-brand-brown/10 shrink-0 object-cover"
+                />
+              ) : (
+                <div className="w-7 h-7 rounded bg-brand-beige text-brand-brown font-bold text-[10px] flex items-center justify-center border border-brand-brown/10 uppercase shrink-0">
+                  {userName ? userName.slice(0, 2) : 'AR'}
+                </div>
+              )}
               {!isCollapsed && (
-                <div className="text-left animate-fade-in">
-                  <div className="text-xs font-bold text-neutral-800 dark:text-neutral-200 leading-none">Ana Reis</div>
-                  <div className="text-[8px] text-neutral-400 uppercase font-bold tracking-widest mt-0.5">Admin</div>
+                <div className="text-left animate-fade-in overflow-hidden max-w-[100%]">
+                  <div className="text-xs font-bold text-neutral-800 leading-none truncate">{userName || 'Ana Reis'}</div>
+                  <div className="text-[8px] text-neutral-400 uppercase font-bold tracking-widest mt-0.5 truncate">
+                    {isGoogleUser ? 'Google User' : 'Admin'}
+                  </div>
                 </div>
               )}
             </div>
 
             <button
               onClick={onLogout}
-              className="p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded border border-transparent hover:border-rose-200 dark:hover:border-rose-900/50"
+              className="p-1.5 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 rounded border border-transparent hover:border-rose-200 shrink-0"
               title="Sair do Sistema"
             >
               <LogOut className="w-3.5 h-3.5" />
