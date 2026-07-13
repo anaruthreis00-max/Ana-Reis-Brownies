@@ -1,0 +1,189 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-brand-brown: #4E3629;              /* Rich elegant chocolate brown */
+  --color-brand-brown-hover: #38251C;        /* Darker comfortable brown */
+  --color-brand-beige: #FAF5EE;              /* Soft elegant light cream beige */
+  --color-brand-beige-light: #FFFFFF;        /* Clean pure white */
+  --color-brand-dark: #1A110B;               /* Soft high-contrast black/charcoal */
+  --color-brand-dark-card: #FFFFFF;          /* Clean white for card containers */
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", sans-serif;
+  
+  --radius-sm: 5px;
+  --radius-md: 5px;
+  --radius-lg: 5px;
+  --radius-xl: 5px;
+  --radius-2xl: 5px;
+  --radius-3xl: 5px;
+
+  --shadow-sm: 2px 2px 0px 0px #1A110B;
+  --shadow-md: 3px 3px 0px 0px #1A110B;
+  --shadow-lg: 4px 4px 0px 0px #1A110B;
+  --shadow-xl: 4px 4px 0px 0px #1A110B;
+  --shadow-2xl: 5px 5px 0px 0px #1A110B;
+  --shadow-inner: inset 1px 1px 0px 0px #1A110B;
+}
+
+/* Custom scrollbar and custom global styles */
+body {
+  font-family: var(--font-sans);
+  background-color: #FAF6F0; /* Soft warm light beige background for superb comfort */
+  color: #1A110B; /* High visibility soft black text */
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Force light-mode only globally by disabling dark: class behaviors */
+:root {
+  color-scheme: light !important;
+}
+
+/* Force border radius to exactly 5px everywhere except full circles */
+*, *::before, *::after {
+  --radius-sm: 5px !important;
+  --radius-md: 5px !important;
+  --radius-lg: 5px !important;
+  --radius-xl: 5px !important;
+  --radius-2xl: 5px !important;
+  --radius-3xl: 5px !important;
+}
+
+/* Intercept any Tailwind rounded- class except full circles to enforce 5px radius */
+[class*="rounded-"]:not(.rounded-full) {
+  border-radius: 5px !important;
+}
+
+.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-card {
+  border-radius: 5px !important;
+}
+
+/* Standardized short padding across components */
+.p-8, .p-6, .p-5, .md\:p-8, .md\:p-6, .p-6, .p-5 {
+  padding: 12px !important;
+}
+.py-8, .py-6, .py-5, .md\:py-8, .py-6, .py-5 {
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+.px-8, .px-6, .px-5, .md\:px-8, .px-6, .px-5 {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+
+/* Form inputs & buttons short standardized padding */
+input, select, textarea {
+  padding: 8px 12px !important;
+}
+
+/* Table cells compact padding */
+th, td {
+  padding: 6px 10px !important;
+}
+
+/* Neobrutalist High Contrast Borders & Shadows */
+.border,
+.border-b,
+.border-t,
+.border-r,
+.border-l,
+.border-2 {
+  border-color: #1A110B !important;
+  border-width: 1.5px !important;
+  border-style: solid !important;
+}
+
+/* Ensure dashed borders retain their dashed style while getting correct colors */
+.border-dashed, [class*="border-dashed"] {
+  border-style: dashed !important;
+  border-width: 1.5px !important;
+}
+
+/* Neobrutalist components: cards, buttons, inputs, selects, tables */
+.bg-white,
+.bg-brand-dark-card,
+button,
+input,
+select,
+textarea,
+table,
+thead,
+th,
+td {
+  border-color: #1A110B !important;
+}
+
+/* High Contrast colors & states */
+.bg-brand-brown {
+  background-color: #4E3629 !important;
+  color: #FFFFFF !important;
+}
+
+.bg-brand-brown *, .bg-brand-brown span, .bg-brand-brown div {
+  color: #FFFFFF !important;
+}
+
+.text-brand-brown {
+  color: #4E3629 !important;
+}
+
+/* Ensure secondary colors have excellent high contrast */
+.bg-brand-beige {
+  background-color: #FAF5EE !important;
+  color: #1A110B !important;
+}
+
+/* Neobrutalist fine, sharp, tactile shadows */
+.shadow-sm, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl, .shadow, .shadow-inner {
+  box-shadow: 2px 2px 0px 0px #1A110B !important;
+}
+
+/* Add tactile snappy animations to buttons */
+button {
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease, border-color 0.1s ease !important;
+}
+
+button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px 0px #1A110B !important;
+}
+
+button:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px 0px #1A110B !important;
+}
+
+/* Comfortable and coherent text hovers with transitions */
+a, .hover-text-trigger, button:not(.bg-brand-brown) {
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out !important;
+}
+
+a:hover, .hover-text-trigger:hover {
+  color: #4E3629 !important;
+}
+
+/* Text and general high contrast text helpers */
+.text-neutral-500, .text-neutral-400, .text-neutral-600, .text-neutral-700 {
+  color: #1A110B !important;
+}
+
+.text-neutral-800, .text-neutral-900 {
+  color: #1A110B !important;
+}
+
+/* Placeholder visibility */
+input::placeholder, textarea::placeholder {
+  color: #7D6B5F !important; /* Comfortable brown-tinted placeholder */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+
